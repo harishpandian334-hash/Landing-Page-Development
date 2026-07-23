@@ -1,0 +1,741 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CYBERNETIX // Next-Gen Human Augmentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #05070a;
+            --panel-bg: rgba(10, 16, 26, 0.75);
+            --neon-cyan: #00f0ff;
+            --neon-magenta: #ff0055;
+            --neon-yellow: #ffea00;
+            --text-main: #e2e8f0;
+            --text-dim: #64748b;
+            --font-heading: 'Orbitron', sans-serif;
+            --font-body: 'Rajdhani', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* Background Canvas Grid */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Scanline Effect Overlay */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: linear-gradient( to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0, 240, 255, 0.03) 50%, rgba(0, 240, 255, 0.03) );
+            background-size: 100% 4px;
+            z-index: 99;
+        }
+
+        /* HUD Corner Framing */
+        .hud-frame {
+            position: fixed;
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--neon-cyan);
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.6;
+        }
+
+        .hud-tl {
+            top: 15px;
+            left: 15px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .hud-tr {
+            top: 15px;
+            right: 15px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .hud-bl {
+            bottom: 15px;
+            left: 15px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .hud-br {
+            bottom: 15px;
+            right: 15px;
+            border-left: none;
+            border-top: none;
+        }
+
+        /* Header & Navigation */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .logo {
+            font-family: var(--font-heading);
+            font-weight: 900;
+            font-size: 1.5rem;
+            color: #fff;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+            .logo span {
+                color: var(--neon-cyan);
+            }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        nav a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-family: var(--font-heading);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+        }
+
+            nav a:hover {
+                color: var(--neon-cyan);
+                text-shadow: 0 0 8px var(--neon-cyan);
+            }
+
+        /* Buttons */
+        .btn-cyber {
+            position: relative;
+            padding: 12px 28px;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--bg-dark);
+            background: var(--neon-cyan);
+            border: none;
+            cursor: pointer;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+        }
+
+            .btn-cyber:hover {
+                background: var(--neon-magenta);
+                color: #fff;
+                box-shadow: 0 0 20px rgba(255, 0, 85, 0.7);
+                transform: translateY(-2px);
+            }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--neon-cyan);
+            border: 1px solid var(--neon-cyan);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: calc(100vh - 80px);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            padding: 0 8%;
+            gap: 40px;
+        }
+
+        .hero-content h1 {
+            font-family: var(--font-heading);
+            font-size: 3.5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .glitch-text {
+            position: relative;
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            margin-bottom: 30px;
+            max-width: 500px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+        }
+
+        .hero-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Cyborg Core Visor Graphic */
+        .cyborg-visor {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            border: 2px dashed var(--neon-cyan);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            animation: spin 20s linear infinite;
+        }
+
+        .visor-core {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--neon-magenta) 0%, transparent 70%);
+            box-shadow: 0 0 50px var(--neon-magenta);
+            animation: pulse 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.85);
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+        }
+
+        /* Features / Augmentations Section */
+        .section-title {
+            text-align: center;
+            font-family: var(--font-heading);
+            font-size: 2.2rem;
+            margin-bottom: 50px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+            .section-title span {
+                color: var(--neon-cyan);
+            }
+
+        .features {
+            padding: 100px 8%;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--panel-bg);
+            border: 1px solid rgba(0, 240, 255, 0.15);
+            padding: 30px;
+            border-radius: 4px;
+            position: relative;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+            .card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 3px;
+                background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
+                opacity: 0;
+                transition: opacity 0.3s;
+            }
+
+            .card:hover {
+                transform: translateY(-8px);
+                border-color: var(--neon-cyan);
+                box-shadow: 0 10px 30px rgba(0, 240, 255, 0.15);
+            }
+
+                .card:hover::before {
+                    opacity: 1;
+                }
+
+        .card-icon {
+            font-size: 2rem;
+            color: var(--neon-cyan);
+            margin-bottom: 15px;
+            font-family: var(--font-heading);
+        }
+
+        .card h3 {
+            font-family: var(--font-heading);
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: var(--text-dim);
+            font-size: 1rem;
+        }
+
+        /* Live Telemetry / Stats Section */
+        .stats {
+            background: rgba(0, 240, 255, 0.02);
+            border-y: 1px solid rgba(0, 240, 255, 0.1);
+            padding: 60px 8%;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .stat-item h2 {
+            font-family: var(--font-heading);
+            font-size: 3rem;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+
+        .stat-item p {
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        /* Modal Overlay styling */
+        .cyber-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(5, 7, 10, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+            .cyber-modal.active {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+        .modal-box {
+            background: var(--panel-bg);
+            border: 1px solid var(--neon-cyan);
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+        }
+
+            .modal-box h3 {
+                font-family: var(--font-heading);
+                color: var(--neon-cyan);
+                font-size: 1.4rem;
+                margin-bottom: 15px;
+                border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+                padding-bottom: 10px;
+            }
+
+            .modal-box p {
+                font-size: 1rem;
+                color: var(--text-main);
+                margin-bottom: 20px;
+                line-height: 1.6;
+            }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: transparent;
+            border: none;
+            color: var(--neon-magenta);
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        /* Terminal/Log area inside diagnostics modal */
+        .terminal-log {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            padding: 12px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--neon-cyan);
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px 8%;
+            border-top: 1px solid rgba(0, 240, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                padding-top: 60px;
+            }
+
+            .hero-content p {
+                margin: 0 auto 30px auto;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            nav {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Cybernetic Grid Background -->
+    <canvas id="bg-canvas"></canvas>
+    <div class="scanlines"></div>
+
+    <!-- HUD Overlay Corners -->
+    <div class="hud-frame hud-tl"></div>
+    <div class="hud-frame hud-tr"></div>
+    <div class="hud-frame hud-bl"></div>
+    <div class="hud-frame hud-br"></div>
+
+    <!-- Navigation -->
+    <header>
+        <div class="logo">CYBER<span>NETIX</span></div>
+        <nav>
+            <ul>
+                <li><a href="#about">Overview</a></li>
+                <li><a href="#specs">Augments</a></li>
+                <li><a href="#stats">Telemetry</a></li>
+            </ul>
+        </nav>
+        <button class="btn-cyber" id="btn-neural">Connect Neural Link</button>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="about">
+        <div class="hero-content">
+            <h1>Upgrade Your <br><span class="glitch-text">Biology</span></h1>
+            <p>Integrating high-precision cybernetic implants with modern neural interfaces. Experience peak athletic, cognitive, and sensory performance.</p>
+            <div class="hero-buttons">
+                <button class="btn-cyber" id="btn-implants">Explore Implants</button>
+                <button class="btn-cyber btn-outline" id="btn-diagnostics">System Diagnostics</button>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="cyborg-visor">
+                <div class="visor-core"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Banner -->
+    <section class="stats" id="stats">
+        <div class="stat-item">
+            <h2 class="counter" data-target="99.9">0</h2>
+            <p>Neural Synchronization Rate (%)</p>
+        </div>
+        <div class="stat-item">
+            <h2 class="counter" data-target="1042">0</h2>
+            <p>Active Cyberware Nodes</p>
+        </div>
+        <div class="stat-item">
+            <h2 class="counter" data-target="0.02">0</h2>
+            <p>Latency Response (ms)</p>
+        </div>
+    </section>
+
+    <!-- Cybernetic Augmentations Grid -->
+    <section class="features" id="specs">
+        <h2 class="section-title">Cybernetic <span>Augmentation Matrix</span></h2>
+        <div class="grid">
+            <div class="card">
+                <div class="card-icon">[01]</div>
+                <h3>Ocular HUD Array</h3>
+                <p>Real-time optical overlays providing full-spectrum infrared, tactical analytics, and biometric thermal mapping directly to your optic nerve.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">[02]</div>
+                <h3>Neural Overclock Unit</h3>
+                <p>Sub-dermal processing mesh that increases synaptic firing rates by up to 300%, allowing accelerated perception in high-stress scenarios.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">[03]</div>
+                <h3>Carbon-Titanium Endoskeleton</h3>
+                <p>Ultra-lightweight skeletal reinforcement designed to sustain high-impact loads and enhance mechanical torque across major muscular groups.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Modal for Button Operations -->
+    <div class="cyber-modal" id="cyber-modal">
+        <div class="modal-box">
+            <button class="modal-close" id="modal-close">✕</button>
+            <h3 id="modal-title">System Status</h3>
+            <p id="modal-body">Processing neural request...</p>
+            <div id="terminal-container" style="display: none;">
+                <div class="terminal-log" id="terminal-log"></div>
+            </div>
+            <button class="btn-cyber" id="modal-action-btn">Acknowledge</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 CYBERNETIX LABS. All rights reserved.</p>
+        <p>SYSTEM STATUS: <span style="color: var(--neon-cyan);">ONLINE</span></p>
+    </footer>
+
+    <!-- Background Grid & Dynamic Interaction Scripts -->
+    <script>
+        // Canvas Node Grid Effect
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const nodes = Array.from({ length: 45 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.8,
+            vy: (Math.random() - 0.5) * 0.8
+        }));
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Draw Connection Lines
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const dx = nodes[i].x - nodes[j].x;
+                    const dy = nodes[i].y - nodes[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 150) {
+                        ctx.strokeStyle = `rgba(0, 240, 255, ${1 - dist / 150})`;
+                        ctx.lineWidth = 0.6;
+                        ctx.beginPath();
+                        ctx.moveTo(nodes[i].x, nodes[i].y);
+                        ctx.lineTo(nodes[j].x, nodes[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // Draw & Update Nodes
+            nodes.forEach(node => {
+                node.x += node.vx;
+                node.y += node.vy;
+
+                if (node.x < 0 || node.x > width) node.vx *= -1;
+                if (node.y < 0 || node.y > height) node.vy *= -1;
+
+                ctx.fillStyle = '#00f0ff';
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, 2, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Animated Counter Effect for Telemetry
+        const counters = document.querySelectorAll('.counter');
+        counters.forEach(counter => {
+            const target = +counter.getAttribute('data-target');
+            let count = 0;
+            const speed = target / 50;
+
+            const updateCount = () => {
+                count += speed;
+                if (count < target) {
+                    counter.innerText = count.toFixed(target % 1 !== 0 ? 2 : 0);
+                    setTimeout(updateCount, 30);
+                } else {
+                    counter.innerText = target;
+                }
+            };
+            updateCount();
+        });
+
+        // Modal & Button Action Handlers
+        const modal = document.getElementById('cyber-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+        const modalClose = document.getElementById('modal-close');
+        const modalActionBtn = document.getElementById('modal-action-btn');
+        const terminalContainer = document.getElementById('terminal-container');
+        const terminalLog = document.getElementById('terminal-log');
+
+        const btnNeural = document.getElementById('btn-neural');
+        const btnImplants = document.getElementById('btn-implants');
+        const btnDiagnostics = document.getElementById('btn-diagnostics');
+
+        function openModal(title, bodyText, showTerminal = false) {
+            modalTitle.innerText = title;
+            modalBody.innerHTML = bodyText;
+            terminalContainer.style.display = showTerminal ? 'block' : 'none';
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+        }
+
+        modalClose.addEventListener('click', closeModal);
+        modalActionBtn.addEventListener('click', closeModal);
+
+        // Operation 1: Connect Neural Link
+        let isConnected = false;
+        btnNeural.addEventListener('click', () => {
+            if (!isConnected) {
+                openModal("NEURAL LINK SYNC", "Establishing direct synapse connection with host unit...");
+                setTimeout(() => {
+                    isConnected = true;
+                    btnNeural.innerText = "LINK CONNECTED [99.9%]";
+                    btnNeural.style.background = "var(--neon-magenta)";
+                    btnNeural.style.color = "#fff";
+                    modalBody.innerText = "SUCCESS: Neural link established. Synapse handshake verified at 0.02ms latency.";
+                }, 1200);
+            } else {
+                openModal("NEURAL LINK SYNC", "Terminating active synapse session...");
+                setTimeout(() => {
+                    isConnected = false;
+                    btnNeural.innerText = "Connect Neural Link";
+                    btnNeural.style.background = "var(--neon-cyan)";
+                    btnNeural.style.color = "var(--bg-dark)";
+                    modalBody.innerText = "DISCONNECTED: Neural link safely severed.";
+                }, 800);
+            }
+        });
+
+        // Operation 2: Explore Implants (Interactive Augment Catalog Preview)
+        btnImplants.addEventListener('click', () => {
+            const catalogHTML = `
+            <strong>CATALOG SELECTION: CYBER-SUITE v4.2</strong><br><br>
+            <div style="text-align: left; background: rgba(0,240,255,0.05); padding: 10px; border-left: 2px solid var(--neon-cyan); margin-bottom: 10px;">
+              <span style="color:var(--neon-cyan); font-weight:bold;">1. MK-VII Neural Cortex</span><br>
+              <em>Boosts cognitive processing power by +300%.</em>
+            </div>
+            <div style="text-align: left; background: rgba(0,240,255,0.05); padding: 10px; border-left: 2px solid var(--neon-magenta); margin-bottom: 10px;">
+              <span style="color:var(--neon-magenta); font-weight:bold;">2. Optic Spectrum HUD</span><br>
+              <em>Grants thermal vision & target acquisition (+85% accuracy).</em>
+            </div>
+            <div style="text-align: left; background: rgba(0,240,255,0.05); padding: 10px; border-left: 2px solid var(--neon-yellow); margin-bottom: 10px;">
+              <span style="color:var(--neon-yellow); font-weight:bold;">3. Titan Weave Sub-Dermal</span><br>
+              <em>Absorbs up to 450 Joules of physical kinetic force.</em>
+            </div>
+          `;
+            openModal("IMPLANT CATALOG ARCHIVE", catalogHTML, false);
+        });
+
+        // Operation 3: System Diagnostics
+        btnDiagnostics.addEventListener('click', () => {
+            openModal("SYSTEM DIAGNOSTICS", "Executing live cyberware integrity check...", true);
+            terminalLog.innerHTML = "> Initiating sub-system diagnostics...<br>";
+
+            const logs = [
+                "> Checking Optic HUD Node... [OK]",
+                "> Neural Overclock Mesh... [OK]",
+                "> Endoskeleton Torque Levels... [NOMINAL]",
+                "> Synaptic Latency... [0.02ms]",
+                "> Overall Integrity: 100% PERFECT"
+            ];
+
+            logs.forEach((log, index) => {
+                setTimeout(() => {
+                    terminalLog.innerHTML += log + "<br>";
+                    terminalLog.scrollTop = terminalLog.scrollHeight;
+                }, (index + 1) * 400);
+            });
+        });
+    </script>
+</body>
+</html>
